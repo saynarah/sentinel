@@ -1,15 +1,51 @@
 services:
-  api:
-    build: .
-    ports:
-      - "127.0.0.1:8000:8000"
+    
+  postgres:
+    image: postgres:17
 
     environment:
-      SENTINEL_ENVIRONMENT: development
-      SENTINEL_LOG_LEVEL: INFO
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      SENTINEL_DB_PASSWORD: ${SENTINEL_DB_PASSWORD:?set in .env}
+      SENTINEL_MIGRATION_PASSWORD: ${SENTINEL_MIGRATION_PASSWORD:?set in .env}
+      NOVA_DB_PASSWORD: ${NOVA_DB_PASSWORD:?set in .env}
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
 
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2)"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 5s
       timeout: 3s
-      retries: 3
+      retries: 10
+
+  api:
+      build: .
+      ports:
+        - "127.0.0.1:8000:8000"
+
+      environment:
+        SENTINEL_ENVIRONMENT: development
+        SENTINEL_LOG_LEVEL: INFO
+        SENTINEL_DB_HOST: postgres
+        SENTINEL_DB_PORT: 5432
+        SENTINEL_DB_NAME: sentinel
+        SENTINEL_DB_PASSWORD: ${SENTINEL_DB_PASSWORD:?set in .env}
+      
+      depends_on:
+        postgres:
+          condition: service_healthy
+
+      healthcheck:
+        test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2)"]
+        interval: 10s
+        timeout: 3s
+        retries: 3
+
+volumes:
+  postgres_data:

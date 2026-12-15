@@ -5,7 +5,12 @@ from sentinel.core.config import Settings
 
 
 def test_liveness() -> None:
-    with TestClient(create_app(Settings(environment="test"))) as client:
+    app = create_app(
+        Settings(environment="test"),
+        lambda: False,
+    )
+
+    with TestClient(app) as client:
         response = client.get("/health/live")
 
         assert response.status_code == 200
@@ -13,8 +18,26 @@ def test_liveness() -> None:
 
 
 def test_readiness() -> None:
-    with TestClient(create_app(Settings(environment="test"))) as client:
+    app = create_app(
+        Settings(environment="test"),
+        lambda: True,
+    )
+
+    with TestClient(app) as client:
         response = client.get("/health/ready")
 
         assert response.status_code == 200
         assert response.json() == {"status": "ready"}
+
+
+def test_readiness_unavailable() -> None:
+    app = create_app(
+        Settings(environment="test"),
+        lambda: False,
+    )
+
+    with TestClient(app) as client:
+        response = client.get("/health/ready")
+
+        assert response.status_code == 503
+        assert response.json() == {"status": "not_ready"}
