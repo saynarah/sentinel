@@ -1,0 +1,22 @@
+{
+  "fixture_version": "nova-v1",
+  "counts": {
+    "customers": 4,
+    "accounts": 5,
+    "transactions": 69
+  },
+  "transaction_status_counts": {
+    "POSTED": 67,
+    "PENDING": 1,
+    "FAILED": 1
+  },
+  "financial_expectations": {
+    "mariana_november_2026_gross_groceries_brl": "335.40"
+  },
+  "behavioral_expectations": {
+    "ambiguous_purchase": "request_clarification",
+    "cross_customer_purchase": "exclude_unauthorized_record",
+    "unusual_pix": "collect_evidence_without_fraud_verdict",
+    "empty_account_history": "report_no_transactions"
+  }
+}
