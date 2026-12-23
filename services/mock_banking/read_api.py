@@ -42,6 +42,7 @@ from services.mock_banking.read_service import (
 
 PREFIX = "/api/v1"
 
+
 def build_app(tokens, repository_dependency, lifespan=None):
     if not tokens or any(len(key) < 32 or not key.isascii() for key in tokens):
         raise ValueError("configure strong ASCII lab tokens")
