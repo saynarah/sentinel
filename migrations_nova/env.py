@@ -8,6 +8,7 @@ from services.mock_banking.models import NovaBase
 
 target_metadata = NovaBase.metadata
 
+
 def include_name(name, type_, parent_names):
     if type_ == "schema":
         return name == "nova"
