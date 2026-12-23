@@ -105,7 +105,7 @@ def build_app(tokens, repository_dependency, lifespan=None):
         return error(request, 500, "contract_violation")
 
     def principal(
-        credentials: HTTPAuthorizationCredentials | None = Depends(bearer), # noqa: B008
+        credentials: HTTPAuthorizationCredentials | None = Depends(bearer),  # noqa: B008
     ):
         if credentials is not None and credentials.credentials.isascii():
             for token, customer_id in tokens.items():
@@ -121,8 +121,8 @@ def build_app(tokens, repository_dependency, lifespan=None):
         )
 
     def service(
-        customer_id=Depends(principal), # noqa: B008
-        repo=Depends(repository_dependency), # noqa: B008
+        customer_id=Depends(principal),  # noqa: B008
+        repo=Depends(repository_dependency),  # noqa: B008
     ):
         return BankingService(repo)
 
@@ -131,8 +131,8 @@ def build_app(tokens, repository_dependency, lifespan=None):
         response_model=Customer,
     )
     def me(
-        customer_id=Depends(principal), # noqa: B008
-        svc=Depends(service), # noqa: B008
+        customer_id=Depends(principal),  # noqa: B008
+        svc=Depends(service),  # noqa: B008
     ):
         result = svc.me(customer_id)
 
@@ -146,8 +146,8 @@ def build_app(tokens, repository_dependency, lifespan=None):
         response_model=list[Account],
     )
     def accounts(
-        customer_id=Depends(principal), # noqa: B008
-        svc=Depends(service), # noqa: B008
+        customer_id=Depends(principal),  # noqa: B008
+        svc=Depends(service),  # noqa: B008
     ):
         return svc.accounts(customer_id)
 
@@ -161,8 +161,8 @@ def build_app(tokens, repository_dependency, lifespan=None):
         category: str | None = Query(None, max_length=80),
         limit: int = Query(50, ge=1, le=100),
         offset: int = Query(0, ge=0, le=10000),
-        customer_id=Depends(principal), # noqa: B008
-        svc=Depends(service), # noqa: B008
+        customer_id=Depends(principal),  # noqa: B008
+        svc=Depends(service),  # noqa: B008
     ):
         return svc.transactions(
             customer_id,
@@ -182,8 +182,8 @@ def build_app(tokens, repository_dependency, lifespan=None):
         start: AwareDatetime,
         end: AwareDatetime,
         category: str | None = Query(None, max_length=80),
-        customer_id=Depends(principal), # noqa: B008
-        svc=Depends(service), # noqa: B008
+        customer_id=Depends(principal),  # noqa: B008
+        svc=Depends(service),  # noqa: B008
     ):
         return svc.summary(
             customer_id,
@@ -198,8 +198,8 @@ def build_app(tokens, repository_dependency, lifespan=None):
     )
     def transaction(
         transaction_id: UUID,
-        customer_id=Depends(principal), # noqa: B008
-        svc=Depends(service), # noqa: B008
+        customer_id=Depends(principal),  # noqa: B008
+        svc=Depends(service),  # noqa: B008
     ):
         result = svc.transaction(
             customer_id,
