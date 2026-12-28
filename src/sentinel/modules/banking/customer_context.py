@@ -1,4 +1,3 @@
-
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -32,9 +31,7 @@ class TransactionRecord(BaseModel):
 class ContextGateway(Protocol):
     def me(self) -> CustomerIdentity: ...
     def accounts(self) -> Sequence[AccountScope]: ...
-    def transaction(
-        self, transaction_id: UUID
-    ) -> TransactionRecord: ...
+    def transaction(self, transaction_id: UUID) -> TransactionRecord: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,9 +52,7 @@ class TransactionFacts(BaseModel):
 class ScopedCustomerContext:
     principal: VerifiedPrincipal
     _account_ids: frozenset[UUID] = field(repr=False)
-    _gateway: ContextGateway = field(
-        repr=False, compare=False
-    )
+    _gateway: ContextGateway = field(repr=False, compare=False)
 
     @classmethod
     def bind(
@@ -68,18 +63,11 @@ class ScopedCustomerContext:
     ) -> "ScopedCustomerContext":
         identity = gateway.me()
 
-        if (
-            expected_customer_id is not None
-            and identity.id != expected_customer_id
-        ):
-            raise ContextViolation(
-                "Inconsistent customer scope"
-            )
+        if expected_customer_id is not None and identity.id != expected_customer_id:
+            raise ContextViolation("Inconsistent customer scope")
 
         accounts = gateway.accounts()
-        account_ids = frozenset(
-            account.id for account in accounts
-        )
+        account_ids = frozenset(account.id for account in accounts)
 
         return cls(
             VerifiedPrincipal(identity.id),
@@ -87,20 +75,11 @@ class ScopedCustomerContext:
             gateway,
         )
 
-    def transaction(
-        self, transaction_id: UUID
-    ) -> TransactionFacts:
-        record = self._gateway.transaction(
-            transaction_id
-        )
+    def transaction(self, transaction_id: UUID) -> TransactionFacts:
+        record = self._gateway.transaction(transaction_id)
 
-        if (
-            record.id != transaction_id
-            or record.account_id not in self._account_ids
-        ):
-            raise ContextViolation(
-                "Inconsistent transaction scope"
-            )
+        if record.id != transaction_id or record.account_id not in self._account_ids:
+            raise ContextViolation("Inconsistent transaction scope")
 
         return TransactionFacts(
             amount=record.amount,
@@ -119,9 +98,7 @@ def build_transaction_context(
     scope: ScopedCustomerContext,
     arguments: dict[str, object],
 ) -> dict[str, object]:
-    request = TransactionToolInput.model_validate(
-        arguments
-    )
+    request = TransactionToolInput.model_validate(arguments)
 
     facts = scope.transaction(request.transaction_id)
 

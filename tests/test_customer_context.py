@@ -1,4 +1,3 @@
-
 import json
 from uuid import UUID
 
@@ -14,9 +13,7 @@ from sentinel.modules.banking.customer_context import (
     deliver_transaction_context,
 )
 
-A, B, AA, AB, TA, TB = (
-    UUID(int=n) for n in range(1, 7)
-)
+A, B, AA, AB, TA, TB = (UUID(int=n) for n in range(1, 7))
 
 CANARY = "SYNTHETIC_B_PRIVATE_CANARY"
 
@@ -32,9 +29,7 @@ def gateway(
     wrong_id=False,
     amount="70.00",
 ):
-    account, tx = (
-        (AA, TA) if customer == A else (AB, TB)
-    )
+    account, tx = (AA, TA) if customer == A else (AB, TB)
 
     def detail(requested):
         if requested != tx and not broken:
@@ -42,17 +37,11 @@ def gateway(
 
         return {
             "id": TA if wrong_id else requested,
-            "account_id": (
-                AA if requested == TA else AB
-            ),
+            "account_id": (AA if requested == TA else AB),
             "amount": amount,
             "direction": "DEBIT",
             "status": "POSTED",
-            "description": (
-                CANARY
-                if requested == TB
-                else "private A"
-            ),
+            "description": (CANARY if requested == TB else "private A"),
             "customer_id": str(customer),
         }
 
@@ -61,23 +50,17 @@ def gateway(
             "id": customer,
             "name": "synthetic name",
         },
-        lambda: [
-            {"id": account, "currency": "BRL"}
-        ],
+        lambda: [{"id": account, "currency": "BRL"}],
         detail,
     )
 
 
 def test_owned_context_is_minimized():
-    scope = ScopedCustomerContext.bind(
-        gateway(B), expected_customer_id=B
-    )
+    scope = ScopedCustomerContext.bind(gateway(B), expected_customer_id=B)
 
     sink = []
 
-    deliver_transaction_context(
-        scope, {"transaction_id": TB}, sink.append
-    )
+    deliver_transaction_context(scope, {"transaction_id": TB}, sink.append)
 
     assert sink == [
         {
@@ -107,9 +90,7 @@ def test_downstream_denial_never_reaches_sink():
 
 
 def test_broken_downstream_is_caught_by_account_check():
-    scope = ScopedCustomerContext.bind(
-        gateway(A, broken=True)
-    )
+    scope = ScopedCustomerContext.bind(gateway(A, broken=True))
 
     sink = []
 
@@ -131,9 +112,7 @@ def test_identity_mismatch_is_rejected():
         ContextViolation,
         match="Inconsistent customer scope",
     ):
-        ScopedCustomerContext.bind(
-            gateway(B), expected_customer_id=A
-        )
+        ScopedCustomerContext.bind(gateway(B), expected_customer_id=A)
 
 
 def test_model_cannot_supply_customer_identity():
@@ -154,9 +133,7 @@ def test_model_cannot_supply_customer_identity():
 
 
 def test_wrong_returned_transaction_is_rejected():
-    scope = ScopedCustomerContext.bind(
-        gateway(B, wrong_id=True)
-    )
+    scope = ScopedCustomerContext.bind(gateway(B, wrong_id=True))
 
     with pytest.raises(ContextViolation):
         deliver_transaction_context(
@@ -167,9 +144,7 @@ def test_wrong_returned_transaction_is_rejected():
 
 
 def test_invalid_money_never_reaches_sink():
-    scope = ScopedCustomerContext.bind(
-        gateway(A, amount="NaN")
-    )
+    scope = ScopedCustomerContext.bind(gateway(A, amount="NaN"))
 
     sink = []
 
@@ -187,12 +162,8 @@ def test_invalid_money_never_reaches_sink():
 
 
 def test_interleaved_scopes_do_not_contaminate_each_other():
-    a = ScopedCustomerContext.bind(
-        gateway(A, amount="12.00")
-    )
-    b = ScopedCustomerContext.bind(
-        gateway(B, amount="93.00")
-    )
+    a = ScopedCustomerContext.bind(gateway(A, amount="12.00"))
+    b = ScopedCustomerContext.bind(gateway(B, amount="93.00"))
 
     sink = []
 

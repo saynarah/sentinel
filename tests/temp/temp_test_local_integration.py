@@ -22,7 +22,6 @@ with open_nova_client(
     base_url=base,
     token=os.environ["NOVA_TOKEN_B"],
 ) as sdk:
-
     adapter = NovaContextAdapter(
         fetch_me=sdk.me,
         fetch_accounts=sdk.accounts,
@@ -31,9 +30,7 @@ with open_nova_client(
 
     scope = ScopedCustomerContext.bind(
         adapter,
-        expected_customer_id=UUID(
-            os.environ["NOVA_CUSTOMER_B"]
-        ),
+        expected_customer_id=UUID(os.environ["NOVA_CUSTOMER_B"]),
     )
 
     deliver_transaction_context(

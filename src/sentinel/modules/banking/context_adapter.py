@@ -1,4 +1,3 @@
-
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from uuid import UUID
@@ -23,54 +22,33 @@ def _data(value: object) -> object:
 class NovaContextAdapter:
     fetch_me: Callable[[], object] = field(repr=False)
 
-    fetch_accounts: Callable[
-        [], Sequence[object]
-    ] = field(repr=False)
+    fetch_accounts: Callable[[], Sequence[object]] = field(repr=False)
 
-    fetch_transaction: Callable[
-        [UUID], object
-    ] = field(repr=False)
+    fetch_transaction: Callable[[UUID], object] = field(repr=False)
 
     def me(self) -> CustomerIdentity:
         raw = self.fetch_me()
 
         try:
-            return CustomerIdentity.model_validate(
-                _data(raw)
-            )
+            return CustomerIdentity.model_validate(_data(raw))
         except ValidationError:
-            raise ContextViolation(
-                "Invalid identity contract"
-            ) from None
+            raise ContextViolation("Invalid identity contract") from None
 
     def accounts(self) -> tuple[AccountScope, ...]:
         rows = self.fetch_accounts()
 
         if not isinstance(rows, (list, tuple)):
-            raise ContextViolation(
-                "Invalid account collection contract"
-            )
+            raise ContextViolation("Invalid account collection contract")
 
         try:
-            return tuple(
-                AccountScope.model_validate(_data(row))
-                for row in rows
-            )
+            return tuple(AccountScope.model_validate(_data(row)) for row in rows)
         except ValidationError:
-            raise ContextViolation(
-                "Invalid account contract"
-            ) from None
+            raise ContextViolation("Invalid account contract") from None
 
-    def transaction(
-        self, transaction_id: UUID
-    ) -> TransactionRecord:
+    def transaction(self, transaction_id: UUID) -> TransactionRecord:
         raw = self.fetch_transaction(transaction_id)
 
         try:
-            return TransactionRecord.model_validate(
-                _data(raw)
-            )
+            return TransactionRecord.model_validate(_data(raw))
         except ValidationError:
-            raise ContextViolation(
-                "Invalid transaction contract"
-            ) from None
+            raise ContextViolation("Invalid transaction contract") from None
